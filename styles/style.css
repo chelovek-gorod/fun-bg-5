@@ -1,0 +1,33 @@
+body {
+    background-color: #1c242b;
+    padding: 0;
+    margin: 0;
+}
+
+img {
+    display: block;
+    position: absolute;
+    top: 50vh;
+    left: 50vw;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    max-height: 70vh;
+    box-shadow: 0 0 20px 0 #8e8e8e77;
+    border-radius: 4vh;
+}
+
+form {
+    padding: 12px;
+    position: fixed;
+    z-index: 2;
+    color: white;
+}
+
+form input[type="number"] {
+    width: 80px;
+}
+
+form label span {
+    display: inline-block;
+    width: 40px;
+}
