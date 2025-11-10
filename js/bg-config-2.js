@@ -12,7 +12,7 @@ canvas.style.backgroundColor = '#1e2a3c'
 
 ////////////////////////////////////
 
-const storedConfig = localStorage.getItem('config2')
+const storedConfig = localStorage.getItem('config')
 const config = storedConfig ? JSON.parse(storedConfig) : null
 
 ////////////////////////////////////
@@ -253,6 +253,11 @@ document.addEventListener('touchstart', (e) => {
     updateCursorPosition(touch.clientX, touch.clientY)
 })
 
+// Глобальные переменные для отслеживания движения курсора
+let lastGlobalCursorX = -1
+let lastGlobalCursorY = -1
+let cursorIsMoving = false
+
 class Square {
     constructor(x, y, size) {
         this.size = size
@@ -262,8 +267,10 @@ class Square {
         if (Math.random() < CHANCE_LOW_BRIGHTNESS) this.brightness = 0
         else this.brightness = Math.random() * Math.random()
         
-        this.brightnessSpeed = getRandom(BRIGHTNESS_MIN_SPEED_ON, BRIGHTNESS_MAX_SPEED_ON)
-        this.brightnessSpeed *= Math.random() > 0.5 ? 1 : -1 
+        this.cursorMode = false
+        this.brightnessSpeed = 0
+        
+        this.updateSpeeds()
         
         this.colorIndex = Math.round(this.brightness * (BRIGHTNESS_STEPS - 1))
         this.colorIndex = Math.max(0, Math.min(BRIGHTNESS_STEPS - 1, this.colorIndex))
@@ -271,15 +278,33 @@ class Square {
         this.isCursorNear = false
     }
     
-    update(deltaTime, currentActionRadius) {
+    updateSpeeds() {
+        if (this.cursorMode) {
+            this.speedOn = BRIGHTNESS_CURSOR_SPEED_ON
+            this.speedOff = BRIGHTNESS_CURSOR_SPEED_OFF
+        } else {
+            this.speedOn = getRandom(BRIGHTNESS_MIN_SPEED_ON, BRIGHTNESS_MAX_SPEED_ON)
+            this.speedOff = getRandom(BRIGHTNESS_MIN_SPEED_OFF, BRIGHTNESS_MAX_SPEED_OFF)
+        }
+        
+        if (this.brightnessSpeed > 0) {
+            this.brightnessSpeed = this.speedOn
+        } else if (this.brightnessSpeed < 0) {
+            this.brightnessSpeed = -this.speedOff
+        }
+    }
+    
+    update(deltaTime, currentActionRadius, cursorIsMoving) {
         const oldBrightness = this.brightness
 
         let dynamicChance = CHANCE_LOW_BRIGHTNESS
         let speedMultiplier = 1
+        
         const wasCursorNear = this.isCursorNear
         this.isCursorNear = false
     
-        if (cursorPoint.x !== OUT_X) {
+        // Проверяем близость к курсору ТОЛЬКО если курсор движется
+        if (cursorPoint.x !== OUT_X && cursorIsMoving) {
             const centerX = this.x + this.size * 0.5
             const centerY = this.y + this.size * 0.5
             const dx = cursorPoint.x - centerX
@@ -296,24 +321,19 @@ class Square {
             }
         }
 
-        const isAtMin = this.brightness <= 0
-        const isAtMax = this.brightness >= 1
-
-        if (wasCursorNear !== this.isCursorNear) {
-            if (this.isCursorNear) {
-                if (this.brightnessSpeed > 0) {
-                    this.brightnessSpeed = BRIGHTNESS_CURSOR_SPEED_ON * speedMultiplier
-                } else {
-                    this.brightnessSpeed = -BRIGHTNESS_CURSOR_SPEED_OFF
-                }
-            } else {
-                if (this.brightnessSpeed > 0) {
-                    this.brightnessSpeed = getRandom(BRIGHTNESS_MIN_SPEED_ON, BRIGHTNESS_MAX_SPEED_ON)
-                } else {
-                    this.brightnessSpeed = -getRandom(BRIGHTNESS_MIN_SPEED_OFF, BRIGHTNESS_MAX_SPEED_OFF)
-                }
+        // Переключаем режим только если изменилось состояние И курсор движется
+        if (wasCursorNear !== this.isCursorNear && cursorIsMoving) {
+            this.cursorMode = this.isCursorNear
+            this.updateSpeeds()
+            
+            if (this.cursorMode && this.brightnessSpeed > 0) {
+                this.brightnessSpeed *= speedMultiplier
             }
         }
+
+        // Остальная логика без изменений...
+        const isAtMin = this.brightness <= 0
+        const isAtMax = this.brightness >= 1
 
         if (isAtMin) {
             this.brightness = 0
@@ -321,23 +341,22 @@ class Square {
             if (Math.random() < dynamicChance) {
                 this.brightnessSpeed = 0
             } else {
-                if (this.isCursorNear) {
-                    this.brightnessSpeed = BRIGHTNESS_CURSOR_SPEED_ON * speedMultiplier
-                } else {
-                    this.brightnessSpeed = getRandom(BRIGHTNESS_MIN_SPEED_ON, BRIGHTNESS_MAX_SPEED_ON)
-                }
+                this.brightnessSpeed = this.cursorMode ? 
+                    BRIGHTNESS_CURSOR_SPEED_ON * speedMultiplier : 
+                    this.speedOn
                 this.brightness += this.brightnessSpeed * deltaTime
             }
         } else if (isAtMax) {
             this.brightness = 1
-            if (this.isCursorNear) {
-                this.brightnessSpeed = -BRIGHTNESS_CURSOR_SPEED_OFF
-            } else {
-                this.brightnessSpeed = -getRandom(BRIGHTNESS_MIN_SPEED_OFF, BRIGHTNESS_MAX_SPEED_OFF)
-            }
+            this.brightnessSpeed = this.cursorMode ? 
+                -BRIGHTNESS_CURSOR_SPEED_OFF : 
+                -this.speedOff
             this.brightness += this.brightnessSpeed * deltaTime
         } else {
-            if (this.isCursorNear) {
+            this.brightness += this.brightnessSpeed * deltaTime
+            
+            // Обновляем скорость только при движении курсора
+            if (this.cursorMode && this.brightnessSpeed > 0 && cursorIsMoving) {
                 const centerX = this.x + this.size * 0.5
                 const centerY = this.y + this.size * 0.5
                 const dx = cursorPoint.x - centerX
@@ -346,14 +365,8 @@ class Square {
                 const proximity = 1 - (distance / currentActionRadius)
                 speedMultiplier = 1 + (HOVER_BRIGHTNESS_SPEED_RATE - 1) * proximity
                 
-                if (this.brightnessSpeed > 0) {
-                    this.brightnessSpeed = BRIGHTNESS_CURSOR_SPEED_ON * speedMultiplier
-                } else {
-                    this.brightnessSpeed = -BRIGHTNESS_CURSOR_SPEED_OFF
-                }
+                this.brightnessSpeed = BRIGHTNESS_CURSOR_SPEED_ON * speedMultiplier
             }
-            
-            this.brightness += this.brightnessSpeed * deltaTime
         }
         
         if (this.brightness !== oldBrightness) {
@@ -624,10 +637,17 @@ function animate(currentTime) {
     const deltaTime = currentTime - lastTime
     lastTime = currentTime
     
+    // Определяем движение курсора один раз на кадр
+    cursorIsMoving = cursorPoint.x !== OUT_X && 
+                    (cursorPoint.x !== lastGlobalCursorX || cursorPoint.y !== lastGlobalCursorY)
+    
+    lastGlobalCursorX = cursorPoint.x
+    lastGlobalCursorY = cursorPoint.y
+    
     const currentActionRadius = getActionRadius()
     
     for (let i = 0; i < squares.length; i++) {
-        squares[i].update(deltaTime, currentActionRadius)
+        squares[i].update(deltaTime, currentActionRadius, cursorIsMoving)
     }
 
     drawBg()
@@ -675,4 +695,3 @@ window.addEventListener('resize', resizeCanvas)
 
 initPets()
 startAnimation()
-
