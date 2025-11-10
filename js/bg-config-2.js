@@ -37,7 +37,7 @@ for (const [size, count] of Object.entries(SIZES_DATA)) {
         SIZES.push(Number(size))
     }
 }
-// Эффективное перемешивание Fisher-Yates
+
 function shuffleArray(array) {
     for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1))
@@ -51,12 +51,11 @@ shuffleArray(SIZES)
 
 // cursor
 const HOVER_BRIGHTNESS_SPEED_RATE = 3
-const ACTION_RADIUS_RATE = 0.075 // 0...1
+const ACTION_RADIUS_RATE = 0.075
 const OUT_X = -10000, OUT_Y = -10000
 let cursorPoint = { x: OUT_X, y: OUT_Y }
 let cachedActionRadius = 0
 let cachedMinSide = 0
-//
 
 // pets
 const FORM_HEIGHT = 560
@@ -65,8 +64,8 @@ const PET_CENTER_OFFSET_X = 0
 const PET_RIGHT_OFFSET_X = 120
 const PET_ANIMATION_DURATION = 1500
 const PET_BOTTOM_MARGIN = 0
-const EYES_SPEED = 0.1 // коэффициент плавности движения глаз (0-1)
-const EYE_SCREEN_HEIGHT_RATE = 0.5 // доля высоты экрана для максимального движения глаз
+const EYES_SPEED = 0.1
+const EYE_SCREEN_HEIGHT_RATE = 0.5
 
 const PET_HIDE_CURSOR_DISTANCE = 160
 const PET_HIDE_CURSOR_Y_LEFT = 120
@@ -74,17 +73,14 @@ const PET_HIDE_CURSOR_Y_CENTER = 120
 const PET_HIDE_CURSOR_Y_RIGHT = 120
 
 const PET_CONFIGS = [
-    // Pet 1 (left)
     {
         body: { src: "pet_1.png", width: 361, height: 368 },
         eyes: { src: "pet_1_eyes.png", width: 128, height: 52, center: {x: 189, y: 146}, maxOffset: 20 }
     },
-    // Pet 2 (center)
     {
         body: { src: "pet_2.png", width: 263, height: 405 },
         eyes: { src: "pet_2_eyes.png", width: 164, height: 56, center: {x: 135, y: 140}, maxOffset: 16 }
     },
-    // Pet 3 (right)
     {
         body: { src: "pet_3.png", width: 569, height: 387 },
         eyes: { src: "pet_3_eyes.png", width: 126, height: 52, center: {x: 265, y: 125}, maxOffset: 20 }
@@ -103,22 +99,22 @@ function updatePets() {
     })
 }
 
-// squares - ОБНОВЛЕННЫЕ КОНСТАНТЫ
+// squares
 const MIN_SIZE = 2
 const MAX_SIZE = 20
 const BRIGHTNESS_STEPS = config ? config.brightnessSteps : 1000
 
 // Скорости для курсора
-const BRIGHTNESS_CURSOR_SPEED_ON = config ? config.brightnessCursorSpeedOn :  0.0005  // скорость зажигания при наведении курсора
-const BRIGHTNESS_CURSOR_SPEED_OFF = config ? config.brightnessCursorSpeedOff :  0.0003 // скорость угасания после отвода курсора
+const BRIGHTNESS_CURSOR_SPEED_ON = config ? config.brightnessCursorSpeedOn :  0.0005
+const BRIGHTNESS_CURSOR_SPEED_OFF = config ? config.brightnessCursorSpeedOff :  0.0003
 
 // Скорости для обычного режима
-const BRIGHTNESS_SPEED_ON = config ? config.brightnessSpeedOn :  0.001  // средняя скорость загорания
-const BRIGHTNESS_SPEED_OFF = config ? config.brightnessSpeedOff :  0.0008 // средняя скорость затухания
+const BRIGHTNESS_SPEED_ON = config ? config.brightnessSpeedOn :  0.001
+const BRIGHTNESS_SPEED_OFF = config ? config.brightnessSpeedOff :  0.0008
 
 // Разбросы скоростей
-const BRIGHTNESS_SPEED_OFFSET_RATE_ON = config ? config.brightnessSpeedOffsetRateOn : 0.1   // разброс средней скорости розжига
-const BRIGHTNESS_SPEED_OFFSET_RATE_OFF = config ? config.brightnessSpeedOffsetRateOff : 0.15  // разброс средней скорости затухания
+const BRIGHTNESS_SPEED_OFFSET_RATE_ON = config ? config.brightnessSpeedOffsetRateOn : 0.1
+const BRIGHTNESS_SPEED_OFFSET_RATE_OFF = config ? config.brightnessSpeedOffsetRateOff : 0.15
 
 // Минимальные и максимальные скорости
 const BRIGHTNESS_MIN_SPEED_ON = BRIGHTNESS_SPEED_ON * (1 - BRIGHTNESS_SPEED_OFFSET_RATE_ON)
@@ -126,13 +122,13 @@ const BRIGHTNESS_MAX_SPEED_ON = BRIGHTNESS_SPEED_ON * (1 + BRIGHTNESS_SPEED_OFFS
 const BRIGHTNESS_MIN_SPEED_OFF = BRIGHTNESS_SPEED_OFF * (1 - BRIGHTNESS_SPEED_OFFSET_RATE_OFF)
 const BRIGHTNESS_MAX_SPEED_OFF = BRIGHTNESS_SPEED_OFF * (1 + BRIGHTNESS_SPEED_OFFSET_RATE_OFF)
 
-const CHANCE_LOW_BRIGHTNESS = config ? config.chanceLowBrightness : 0.99987 // вероятность минимальной яркости
+const CHANCE_LOW_BRIGHTNESS = config ? config.chanceLowBrightness : 0.99987
 
-// Базовый цвет из конфига (самый яркий)
-const baseColor = config && config.RGB ? config.RGB : [30, 164, 79]
+// Базовый цвет из конфига
+const baseColor = config && config.RGB ? config.RGB : [34, 48, 69]
 // Яркости из конфига
 const MIN_BRIGHTNESS = config && config.minBrightness ? config.minBrightness : 0.12
-const MAX_BRIGHTNESS = config && config.brightness ? config.brightness : 0.38
+const MAX_BRIGHTNESS = config && config.brightness ? config.brightness : 0.48
 
 // offset
 const CEIL_SIZE = MAX_SIZE + 4
@@ -147,7 +143,7 @@ function rgbToHsl(r, g, b) {
     let h, s, l = (max + min) / 2
 
     if (max === min) {
-        h = s = 0 // achromatic
+        h = s = 0
     } else {
         const d = max - min
         s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
@@ -166,7 +162,7 @@ function hslToRgb(h, s, l) {
     let r, g, b
 
     if (s === 0) {
-        r = g = b = l // achromatic
+        r = g = b = l
     } else {
         const hue2rgb = (p, q, t) => {
             if (t < 0) t += 1
@@ -188,14 +184,13 @@ function hslToRgb(h, s, l) {
 }
 
 // Преобразуем базовый цвет в HSL
-const [baseHue, baseSaturation, baseLightness] = rgbToHsl(baseColor[0], baseColor[1], baseColor[2])
+const [baseHue, baseSaturation] = rgbToHsl(baseColor[0], baseColor[1], baseColor[2])
 
 // Создаем палитру цветов с разной яркостью (только Lightness меняется)
 const colorPalette = new Array(BRIGHTNESS_STEPS)
 
 for (let i = 0; i < BRIGHTNESS_STEPS; i++) {
-    const t = i / (BRIGHTNESS_STEPS - 1) // от 0 до 1
-    // Меняем только яркость от MIN_BRIGHTNESS до MAX_BRIGHTNESS
+    const t = i / (BRIGHTNESS_STEPS - 1)
     const lightness = MIN_BRIGHTNESS + t * (MAX_BRIGHTNESS - MIN_BRIGHTNESS)
     const rgb = hslToRgb(baseHue, baseSaturation, lightness)
     colorPalette[i] = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`
@@ -257,7 +252,6 @@ document.addEventListener('touchstart', (e) => {
     const touch = e.touches[0]
     updateCursorPosition(touch.clientX, touch.clientY)
 })
-//
 
 class Square {
     constructor(x, y, size) {
@@ -268,7 +262,6 @@ class Square {
         if (Math.random() < CHANCE_LOW_BRIGHTNESS) this.brightness = 0
         else this.brightness = Math.random() * Math.random()
         
-        // Начальная скорость - случайная из обычного режима
         this.brightnessSpeed = getRandom(BRIGHTNESS_MIN_SPEED_ON, BRIGHTNESS_MAX_SPEED_ON)
         this.brightnessSpeed *= Math.random() > 0.5 ? 1 : -1 
         
@@ -281,7 +274,6 @@ class Square {
     update(deltaTime, currentActionRadius) {
         const oldBrightness = this.brightness
 
-        // Вычисляем расстояние до курсора (только если курсор не вне экрана)
         let dynamicChance = CHANCE_LOW_BRIGHTNESS
         let speedMultiplier = 1
         const wasCursorNear = this.isCursorNear
@@ -307,17 +299,14 @@ class Square {
         const isAtMin = this.brightness <= 0
         const isAtMax = this.brightness >= 1
 
-        // Обработка изменения скорости при входе/выходе из зоны курсора
         if (wasCursorNear !== this.isCursorNear) {
             if (this.isCursorNear) {
-                // Курсор вошел в зону - используем курсорные скорости
                 if (this.brightnessSpeed > 0) {
                     this.brightnessSpeed = BRIGHTNESS_CURSOR_SPEED_ON * speedMultiplier
                 } else {
                     this.brightnessSpeed = -BRIGHTNESS_CURSOR_SPEED_OFF
                 }
             } else {
-                // Курсор вышел из зоны - возвращаемся к обычным скоростям
                 if (this.brightnessSpeed > 0) {
                     this.brightnessSpeed = getRandom(BRIGHTNESS_MIN_SPEED_ON, BRIGHTNESS_MAX_SPEED_ON)
                 } else {
@@ -333,10 +322,8 @@ class Square {
                 this.brightnessSpeed = 0
             } else {
                 if (this.isCursorNear) {
-                    // В зоне курсора - используем курсорную скорость зажигания
                     this.brightnessSpeed = BRIGHTNESS_CURSOR_SPEED_ON * speedMultiplier
                 } else {
-                    // Вне зоны курсора - обычная скорость зажигания
                     this.brightnessSpeed = getRandom(BRIGHTNESS_MIN_SPEED_ON, BRIGHTNESS_MAX_SPEED_ON)
                 }
                 this.brightness += this.brightnessSpeed * deltaTime
@@ -344,15 +331,12 @@ class Square {
         } else if (isAtMax) {
             this.brightness = 1
             if (this.isCursorNear) {
-                // В зоне курсора - используем курсорную скорость затухания
                 this.brightnessSpeed = -BRIGHTNESS_CURSOR_SPEED_OFF
             } else {
-                // Вне зоны курсора - обычная скорость затухания
                 this.brightnessSpeed = -getRandom(BRIGHTNESS_MIN_SPEED_OFF, BRIGHTNESS_MAX_SPEED_OFF)
             }
             this.brightness += this.brightnessSpeed * deltaTime
         } else {
-            // Обновление скорости при изменении proximity курсора
             if (this.isCursorNear) {
                 const centerX = this.x + this.size * 0.5
                 const centerY = this.y + this.size * 0.5
@@ -452,14 +436,12 @@ class Pet {
         this.scaledWidth = bodyConfig.width
         this.scaledHeight = bodyConfig.height
         
-        // Кэшируем масштабированные значения для глаз
         this.scaledEyesCenterX = 0
         this.scaledEyesCenterY = 0
         this.scaledMaxOffset = 0
         this.scaledEyesWidth = 0
         this.scaledEyesHeight = 0
         
-        // Новые поля для логики глаз
         this.pet_eye_rate = 0
         this.currentEyesOffset = { x: 0, y: 0 }
         this.targetEyesOffset = { x: 0, y: 0 }
@@ -523,40 +505,27 @@ class Pet {
     }
     
     updatePosition() {
-        // Получаем смещение для текущего персонажа
         let offsetX = 0
         switch(this.positionIndex) {
-            case 0: // left
-                offsetX = PET_LEFT_OFFSET_X
-                break
-            case 1: // center
-                offsetX = PET_CENTER_OFFSET_X
-                break
-            case 2: // right
-                offsetX = PET_RIGHT_OFFSET_X
-                break
+            case 0: offsetX = PET_LEFT_OFFSET_X; break
+            case 1: offsetX = PET_CENTER_OFFSET_X; break
+            case 2: offsetX = PET_RIGHT_OFFSET_X; break
         }
         
-        // Центрируем по горизонтали и применяем смещение
         this.currentX = (canvas.width / 2) + offsetX - (this.scaledWidth / 2)
         
-        // Базовая позиция (когда курсор далеко)
         const baseY = canvas.height - this.scaledHeight - PET_BOTTOM_MARGIN
         
-        // Вычисляем смещение для прятания
         let hideOffset = 0
         
         if (cursorPoint.x !== OUT_X) {
-            // Центр персонажа для расчета расстояния
             const petCenterX = this.currentX + this.scaledWidth / 2
             const petCenterY = this.currentY + this.scaledHeight / 2
             
-            // Расстояние от курсора до центра персонажа
             const dx = cursorPoint.x - petCenterX
             const dy = cursorPoint.y - petCenterY
             const distance = Math.sqrt(dx * dx + dy * dy)
             
-            // Если курсор близко - прячемся пропорционально расстоянию
             if (distance < PET_HIDE_CURSOR_DISTANCE) {
                 const hideRatio = 1 - (distance / PET_HIDE_CURSOR_DISTANCE)
                 hideOffset = this.getHideDistance() * hideRatio
@@ -576,7 +545,6 @@ class Pet {
                 this.isAnimating = false
             }
         } else {
-            // Плавное движение к целевой позиции
             const moveSpeed = 0.1
             this.currentY += (this.targetY - this.currentY) * moveSpeed
         }
