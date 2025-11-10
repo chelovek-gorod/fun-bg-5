@@ -18,11 +18,11 @@
         <img src="./login.png">
 
         <form id="form">
-            <label for="brightness">яркость <span>38%</span> <input type="color" disabled></label>
+            <label for="brightness">яркость <span>38%</span> <input type="color" id="color-picker"></label>
             <input id="brightness" type="range" min="0.1" max="1" step="0.01" value="0.38">
             <br>
-            <label for="min-brightness">минимальная яркость <span>15%</span> <input type="color" disabled></label>
-            <input id="min-brightness" type="range" min="0" max="0.5" step="0.01" value="0.15">
+            <label for="min-brightness">минимальная яркость <span>12%</span> <input type="color" disabled></label>
+            <input id="min-brightness" type="range" min="0" max="0.5" step="0.01" value="0.12">
             <br>
             <label for="brightness-steps"><span>1000</span> шагов до максимальной яркости</label>
             <input id="brightness-steps" type="range" min="5" max="1000" step="5" value="1000"> <!-- BRIGHTNESS_STEPS -->
@@ -48,17 +48,17 @@
             <input id="chance-low-brightness" type="number" min="0.00001" max="1" value="0.99987" step="0.00001"> <!-- CHANCE_LOW_BRIGHTNESS -->
             <label for="chance-low-brightness">вероятность остаться тусклым</label>
             <br><br>
-            <button id="set-default">СБРОСИТЬ</button>
-            <button id="set-config">ПРИМЕНИТЬ</button>
+            <button id="set-default" type="button">СБРОСИТЬ</button>
+            <button id="set-config" type="button">ПРИМЕНИТЬ</button>
         </form>
 
         <script>
             'use strict'
 
             const formDefaultData = {
-                RGB: [30, 164, 79],
-                brightness: 0.38,
-                minBrightness: 0.12, // изменено с 0.15 на 0.12 для более темного минимума
+                RGB: [34, 48, 69],
+                brightness: 0.48,
+                minBrightness: 0.12,
                 brightnessSteps: 1000,
                 brightnessCursorSpeedOn: 0.0005,
                 brightnessCursorSpeedOff: 0.0003,
@@ -71,9 +71,12 @@
 
             function updateConfig() {
                 localStorage.setItem('config', JSON.stringify(formConfig))
+                location.reload()
             }
+            
             function resetConfig() {
                 localStorage.setItem('config', JSON.stringify(formDefaultData))
+                location.reload()
             }
 
             const formStoredConfig = localStorage.getItem('config')
@@ -90,6 +93,7 @@
 
             brightnessInput.onchange = () => setBrightness(brightnessInput.value)
             minBrightnessInput.onchange = () => setMinBrightness(minBrightnessInput.value)
+            brightnessColorInput.onchange = () => setColorFromPicker(brightnessColorInput.value)
 
             const brightnessStepsInput = document.getElementById('brightness-steps')
             const brightnessStepsSpan = document.querySelector('label[for="brightness-steps"] span')
@@ -119,6 +123,21 @@
             const setConfigButton = document.getElementById('set-config')
             setDefaultButton.onclick = () => resetConfig()
             setConfigButton.onclick = () => updateConfig()
+
+            function setColorFromPicker(hexColor) {
+                const rgb = hexToRgbArray(hexColor)
+                formConfig.RGB = rgb
+                updateColorInputs()
+            }
+
+            function hexToRgbArray(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
+                return result ? [
+                    parseInt(result[1], 16),
+                    parseInt(result[2], 16),
+                    parseInt(result[3], 16)
+                ] : [30, 164, 79]
+            }
 
             function setBrightness(value) {
                 const valueNumber = parseFloat(value)
@@ -150,7 +169,6 @@
                 brightnessStepsInput.value = valueNumber
                 formConfig.brightnessSteps = valueNumber
             }
-            setBrightnessSteps(formConfig.brightnessSteps)
 
             function setBrightnessCursorSpeedOn(value) {
                 const min = getMin( brightnessCursorSpeedOnInput )
@@ -160,6 +178,7 @@
                 brightnessCursorSpeedOnInput.value = valueNumber
                 formConfig.brightnessCursorSpeedOn = valueNumber
             }
+            
             function setBrightnessCursorSpeedOff(value) {
                 const min = getMin( brightnessCursorSpeedOffInput )
                 const max = getMax( brightnessCursorSpeedOffInput )
@@ -168,8 +187,6 @@
                 brightnessCursorSpeedOffInput.value = valueNumber
                 formConfig.brightnessCursorSpeedOff = valueNumber
             }
-            setBrightnessCursorSpeedOn(formConfig.brightnessCursorSpeedOn)
-            setBrightnessCursorSpeedOff(formConfig.brightnessCursorSpeedOff)
 
             function setBrightnessSpeedOn(value) {
                 const min = getMin( brightnessSpeedOnInput )
@@ -179,6 +196,7 @@
                 brightnessSpeedOnInput.value = valueNumber
                 formConfig.brightnessSpeedOn = valueNumber
             }
+            
             function setBrightnessSpeedOff(value) {
                 const min = getMin( brightnessSpeedOffInput )
                 const max = getMax( brightnessSpeedOffInput )
@@ -187,8 +205,6 @@
                 brightnessSpeedOffInput.value = valueNumber
                 formConfig.brightnessSpeedOff = valueNumber
             }
-            setBrightnessSpeedOn(formConfig.brightnessSpeedOn)
-            setBrightnessSpeedOff(formConfig.brightnessSpeedOff)
 
             function setBrightnessSpeedOffsetRateOn(value) {
                 const valueNumber = parseFloat(value)
@@ -196,14 +212,13 @@
                 brightnessSpeedOffsetRateOnInput.value = valueNumber
                 formConfig.brightnessSpeedOffsetRateOn = valueNumber
             }
+            
             function setBrightnessSpeedOffsetRateOff(value) {
                 const valueNumber = parseFloat(value)
                 brightnessSpeedOffsetRateOffSpan.innerText = (valueNumber * 100).toFixed() + '%'
                 brightnessSpeedOffsetRateOffInput.value = valueNumber
                 formConfig.brightnessSpeedOffsetRateOff = valueNumber
             }
-            setBrightnessSpeedOffsetRateOn(formConfig.brightnessSpeedOffsetRateOn)
-            setBrightnessSpeedOffsetRateOff(formConfig.brightnessSpeedOffsetRateOff)
 
             function setChanceLowBrightness(value) {
                 const min = getMin( chanceLowBrightnessInput )
@@ -213,11 +228,11 @@
                 chanceLowBrightnessInput.value = valueNumber
                 formConfig.chanceLowBrightness = valueNumber
             }
-            setChanceLowBrightness(formConfig.chanceLowBrightness)
 
             function getMin( input ) {
                 return parseFloat(input.getAttribute('min'))
             }
+            
             function getMax( input ) {
                 return parseFloat(input.getAttribute('max'))
             }
@@ -229,37 +244,75 @@
                 }).join('')
             }
 
+            function rgbToHsl(r, g, b) {
+                r /= 255
+                g /= 255
+                b /= 255
+                const max = Math.max(r, g, b)
+                const min = Math.min(r, g, b)
+                let h, s, l = (max + min) / 2
+
+                if (max === min) {
+                    h = s = 0
+                } else {
+                    const d = max - min
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+                    switch (max) {
+                        case r: h = (g - b) / d + (g < b ? 6 : 0); break
+                        case g: h = (b - r) / d + 2; break
+                        case b: h = (r - g) / d + 4; break
+                    }
+                    h /= 6
+                }
+                return [h, s, l]
+            }
+
+            function hslToRgb(h, s, l) {
+                let r, g, b
+
+                if (s === 0) {
+                    r = g = b = l
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1
+                        if (t > 1) t -= 1
+                        if (t < 1/6) return p + (q - p) * 6 * t
+                        if (t < 1/2) return q
+                        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6
+                        return p
+                    }
+
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s
+                    const p = 2 * l - q
+                    r = hue2rgb(p, q, h + 1/3)
+                    g = hue2rgb(p, q, h)
+                    b = hue2rgb(p, q, h - 1/3)
+                }
+
+                return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)]
+            }
+
             function getColorWithBrightness(brightness) {
-                // Исходный цвет [30, 164, 79] соответствует HSL: H=140°, S=75%, L=38%
-                const hue = 140
-                const saturation = 0.75
-                const lightness = Math.max(0, Math.min(1, brightness))
+                const currentColor = formConfig.RGB
+                const [h, s] = rgbToHsl(currentColor[0], currentColor[1], currentColor[2])
+                const l = Math.max(0, Math.min(1, brightness))
                 
-                // HSL to RGB conversion
-                const c = (1 - Math.abs(2 * lightness - 1)) * saturation
-                const x = c * (1 - Math.abs((hue / 60) % 2 - 1))
-                const m = lightness - c / 2
-                
-                let r, g, b;
-                
-                if (hue < 60) [r, g, b] = [c, x, 0]
-                else if (hue < 120) [r, g, b] = [x, c, 0]
-                else if (hue < 180) [r, g, b] = [0, c, x]
-                else if (hue < 240) [r, g, b] = [0, x, c]
-                else if (hue < 300) [r, g, b] = [x, 0, c]
-                else [r, g, b] = [c, 0, x]
-                
-                return [
-                    Math.round((r + m) * 255),
-                    Math.round((g + m) * 255),
-                    Math.round((b + m) * 255)
-                ]
+                const rgb = hslToRgb(h, s, l)
+                return rgb
             }
 
             // Инициализация значений
             setBrightness(formConfig.brightness)
             setMinBrightness(formConfig.minBrightness)
             updateColorInputs()
+            setBrightnessSteps(formConfig.brightnessSteps)
+            setBrightnessCursorSpeedOn(formConfig.brightnessCursorSpeedOn)
+            setBrightnessCursorSpeedOff(formConfig.brightnessCursorSpeedOff)
+            setBrightnessSpeedOn(formConfig.brightnessSpeedOn)
+            setBrightnessSpeedOff(formConfig.brightnessSpeedOff)
+            setBrightnessSpeedOffsetRateOn(formConfig.brightnessSpeedOffsetRateOn)
+            setBrightnessSpeedOffsetRateOff(formConfig.brightnessSpeedOffsetRateOff)
+            setChanceLowBrightness(formConfig.chanceLowBrightness)
         </script>
     </body>
 </html>
