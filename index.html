@@ -70,16 +70,16 @@
             }
 
             function updateConfig() {
-                localStorage.setItem('config', JSON.stringify(formConfig))
+                localStorage.setItem('config2', JSON.stringify(formConfig))
                 location.reload()
             }
             
             function resetConfig() {
-                localStorage.setItem('config', JSON.stringify(formDefaultData))
+                localStorage.setItem('config2', JSON.stringify(formDefaultData))
                 location.reload()
             }
 
-            const formStoredConfig = localStorage.getItem('config')
+            const formStoredConfig = localStorage.getItem('config2')
             const formConfig = formStoredConfig ? JSON.parse(formStoredConfig) : formDefaultData
             console.log(formConfig)
 
@@ -316,3 +316,4 @@
         </script>
     </body>
 </html>
+
