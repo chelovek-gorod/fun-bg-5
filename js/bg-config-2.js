@@ -12,7 +12,7 @@ canvas.style.backgroundColor = '#1e2a3c'
 
 ////////////////////////////////////
 
-const storedConfig = localStorage.getItem('config')
+const storedConfig = localStorage.getItem('config3')
 const config = storedConfig ? JSON.parse(storedConfig) : null
 
 ////////////////////////////////////
@@ -695,3 +695,4 @@ window.addEventListener('resize', resizeCanvas)
 
 initPets()
 startAnimation()
+
